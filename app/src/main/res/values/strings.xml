@@ -59,4 +59,10 @@
     <string name="schedule_empty">Расписание пока недоступно</string>
     <string name="schedule_load_error">Ошибка загрузки расписания</string>
     <string name="schedule_tree_error">Не удалось загрузить список групп</string>
+    <string name="schedule_refresh">Обновить</string>
+    <string name="schedule_updated_today">Обновлено: сегодня в %1$s</string>
+    <string name="schedule_updated_date">Обновлено: %1$s</string>
+    <string name="schedule_offline_subtitle">Нет сети • кэш от %1$s</string>
+    <string name="schedule_offline_snackbar">Нет сети. Показано сохранённое расписание (данные могут быть неактуальны)</string>
+    <string name="schedule_refresh_error">Не удалось обновить расписание</string>
 </resources>
