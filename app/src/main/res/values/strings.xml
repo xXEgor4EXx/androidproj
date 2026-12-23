@@ -57,12 +57,15 @@
     <string name="title_course">Курс</string>
     <string name="title_group">Группа</string>
     <string name="schedule_empty">Расписание пока недоступно</string>
-    <string name="schedule_load_error">Ошибка загрузки расписания</string>
+    <string name="schedule_load_error">Не удалось загрузить расписание. Сохранённых данных для этой группы нет.</string>
     <string name="schedule_tree_error">Не удалось загрузить список групп</string>
     <string name="schedule_refresh">Обновить</string>
     <string name="schedule_updated_today">Обновлено: сегодня в %1$s</string>
     <string name="schedule_updated_date">Обновлено: %1$s</string>
-    <string name="schedule_offline_subtitle">Нет сети • кэш от %1$s</string>
-    <string name="schedule_offline_snackbar">Нет сети. Показано сохранённое расписание (данные могут быть неактуальны)</string>
+    <string name="schedule_offline_subtitle">Кэш от %1$s</string>
+    <string name="schedule_offline_snackbar">Не удалось обновить. Показано сохранённое расписание (данные могут быть неактуальны)</string>
     <string name="schedule_refresh_error">Не удалось обновить расписание</string>
+    <string name="schedule_save_error">Не удалось сохранить расписание для просмотра без сети</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_schedule">Расписание</string>
 </resources>

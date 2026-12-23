@@ -7,6 +7,5 @@ interface ScheduleCacheStore {
     fun get(groupId: Int): ScheduleCacheEntry?
     fun touch(groupId: Int, accessedAt: Long)
     fun put(entry: ScheduleCacheEntry)
-    fun deleteOlderThan(cutoffUpdatedAt: Long)
     fun trimToMaxEntries(maxEntries: Int)
 }

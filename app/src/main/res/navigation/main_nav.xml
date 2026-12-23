@@ -1,0 +1,22 @@
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main_nav" app:startDestination="@id/home">
+    <activity android:id="@+id/home" android:name="com.example.firstprog.MainActivity" />
+    <navigation android:id="@+id/timetable" app:startDestination="@id/forms">
+        <action android:id="@+id/show_courses" app:destination="@id/courses" />
+        <action android:id="@+id/show_groups" app:destination="@id/groups" />
+        <action android:id="@+id/show_schedule" app:destination="@id/schedule" />
+        <activity android:id="@+id/forms" android:name="com.example.firstprog.FormEduActivity">
+        </activity>
+        <activity android:id="@+id/courses" android:name="com.example.firstprog.CourseActivity">
+            <argument android:name="form" app:argType="com.example.firstprog.classes.EducationForm" />
+        </activity>
+        <activity android:id="@+id/groups" android:name="com.example.firstprog.GroupActivity">
+            <argument android:name="course" app:argType="com.example.firstprog.classes.Course" />
+        </activity>
+        <activity android:id="@+id/schedule" android:name="com.example.firstprog.ScheduleActivity">
+            <argument android:name="groupId" app:argType="integer" />
+            <argument android:name="groupName" app:argType="string" />
+        </activity>
+    </navigation>
+</navigation>

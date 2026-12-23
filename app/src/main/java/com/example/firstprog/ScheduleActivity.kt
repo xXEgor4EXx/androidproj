@@ -3,86 +3,65 @@ package com.example.firstprog
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.View
-import android.widget.ProgressBar
-import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
-import com.example.firstprog.cache.ScheduleDbHelper
+import com.example.firstprog.cache.ScheduleDatabase
 import com.example.firstprog.cache.ScheduleLoadResult
 import com.example.firstprog.cache.ScheduleRepository
 import com.example.firstprog.cache.ScheduleSource
+import com.example.firstprog.databinding.ActivityScheduleBinding
 import com.example.firstprog.network.DaySchedule
 import com.example.firstprog.network.RetrofitClient
-import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.snackbar.Snackbar
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
-class ScheduleActivity : AppCompatActivity() {
-
-    private lateinit var toolbar: MaterialToolbar
-    private lateinit var progressBar: ProgressBar
-    private lateinit var rvSchedule: RecyclerView
-    private lateinit var tvEmpty: TextView
+class ScheduleActivity : NavigationActivity() {
+    private lateinit var binding: ActivityScheduleBinding
+    private val toolbar get() = binding.toolbar
+    private val progressBar get() = binding.progressBar
+    private val rvSchedule get() = binding.rvSchedule
+    private val tvEmpty get() = binding.tvEmpty
     private lateinit var repository: ScheduleRepository
     private var loadJob: Job? = null
 
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_schedule)
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.scheduleRoot)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
-
-        val groupId = intent.getIntExtra("EXTRA_GROUP_ID", -1)
-        val groupName = intent.getStringExtra("EXTRA_GROUP_NAME") ?: ""
-
-        if (groupId == -1) {
-            finish()
-            return
-        }
+        binding = ActivityScheduleBinding.inflate(layoutInflater)
+        showScreen(binding.root)
+        val args = ScheduleActivityArgs.fromBundle(requireNotNull(intent.extras))
+        val groupId = args.groupId
+        val groupName = args.groupName
 
         repository = ScheduleRepository(
-            cacheStore = ScheduleDbHelper(this),
+            cacheStore = ScheduleDatabase.get(this).schedules(),
             fetchFromNetwork = { id -> RetrofitClient.api.getGroupSchedule(id) }
         )
 
-        toolbar = findViewById(R.id.toolbar)
         toolbar.title = groupName
         toolbar.setNavigationOnClickListener { finish() }
         toolbar.setOnMenuItemClickListener { item ->
             if (item.itemId == R.id.action_refresh) {
-                loadSchedule(groupId, forceRefresh = true)
+                loadSchedule(groupId)
                 true
             } else {
                 false
             }
         }
 
-        progressBar = findViewById(R.id.progressBar)
-        rvSchedule = findViewById(R.id.rvSchedule)
-        tvEmpty = findViewById(R.id.tvEmpty)
-
         rvSchedule.layoutManager = LinearLayoutManager(this)
 
-        loadSchedule(groupId, forceRefresh = false)
+        loadSchedule(groupId)
     }
 
-    private fun loadSchedule(groupId: Int, forceRefresh: Boolean) {
+    private fun loadSchedule(groupId: Int) {
         loadJob?.cancel()
         val hasDisplayedData = rvSchedule.adapter != null && rvSchedule.visibility == View.VISIBLE
 
@@ -96,7 +75,7 @@ class ScheduleActivity : AppCompatActivity() {
 
         loadJob = lifecycleScope.launch {
             try {
-                val result = repository.getSchedule(groupId, forceRefresh = forceRefresh)
+                val result = repository.getSchedule(groupId)
                 progressBar.visibility = View.GONE
                 renderResult(result)
             } catch (e: Exception) {
@@ -131,9 +110,11 @@ class ScheduleActivity : AppCompatActivity() {
             rvSchedule.visibility = View.GONE
         }
 
-        if (result.source == ScheduleSource.CACHE_STALE_OFFLINE) {
+        if (!result.saved) {
+            Snackbar.make(binding.root, R.string.schedule_save_error, Snackbar.LENGTH_LONG).show()
+        } else if (result.source == ScheduleSource.CACHE_STALE_OFFLINE) {
             Snackbar.make(
-                findViewById(R.id.scheduleRoot),
+                binding.root,
                 R.string.schedule_offline_snackbar,
                 Snackbar.LENGTH_LONG
             ).show()
@@ -144,7 +125,7 @@ class ScheduleActivity : AppCompatActivity() {
         val timeText = formatTimestamp(updatedAt)
         return when (source) {
             ScheduleSource.CACHE_STALE_OFFLINE -> getString(R.string.schedule_offline_subtitle, timeText)
-            ScheduleSource.NETWORK, ScheduleSource.CACHE_FRESH -> {
+            ScheduleSource.NETWORK -> {
                 if (DateUtils.isToday(updatedAt)) {
                     val onlyTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(updatedAt))
                     getString(R.string.schedule_updated_today, onlyTime)
